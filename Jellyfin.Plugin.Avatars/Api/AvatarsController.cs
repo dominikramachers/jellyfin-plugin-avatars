@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.Avatars.Services;
@@ -9,9 +10,14 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Jellyfin.Plugin.Avatars.Api;
 
-public sealed record CatalogItemDto(int I, string N, string F);
+public sealed record CatalogItemDto(
+    [property: JsonPropertyName("i")] int I,
+    [property: JsonPropertyName("n")] string N,
+    [property: JsonPropertyName("f")] string F);
 
-public sealed record CatalogDto(string[] Folders, CatalogItemDto[] Items);
+public sealed record CatalogDto(
+    [property: JsonPropertyName("folders")] string[] Folders,
+    [property: JsonPropertyName("items")] CatalogItemDto[] Items);
 
 /// <summary>Endpunkte fuer das Web-Skript: Skript selbst, Bildliste und Bildabruf.</summary>
 [ApiController]
