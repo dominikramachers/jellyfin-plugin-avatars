@@ -1,0 +1,66 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version bestimmen
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="0.0.0"; fi
+          echo "version=$V.0" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: dotnet publish Jellyfin.Plugin.Avatars/Jellyfin.Plugin.Avatars.csproj -c Release -p:Version=${{ steps.ver.outputs.version }} -o out
+
+      - name: Paket erstellen
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          mkdir -p pkg
+          cp out/Jellyfin.Plugin.Avatars.dll pkg/
+          cat > pkg/meta.json <<EOF
+          {
+            "category": "General",
+            "guid": "b3a6e2f1-5c47-4d9e-8f21-6a0d7c9e4b15",
+            "name": "Avatare",
+            "description": "Avatar-Galerie fuer Profilbilder",
+            "overview": "Avatar-Galerie fuer Profilbilder",
+            "owner": "dominikramachers",
+            "targetAbi": "12.0.0.0",
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "version": "$VERSION",
+            "status": "Active",
+            "autoUpdate": false
+          }
+          EOF
+          (cd pkg && zip -r "../Jellyfin.Plugin.Avatars_${VERSION}.zip" .)
+          echo "MD5 der ZIP: $(md5sum Jellyfin.Plugin.Avatars_${VERSION}.zip | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefakt hochladen
+        uses: actions/upload-artifact@v5
+        with:
+          name: avatars-plugin
+          path: Jellyfin.Plugin.Avatars_${{ steps.ver.outputs.version }}.zip
+
+      - name: Release bei Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Jellyfin.Plugin.Avatars_${{ steps.ver.outputs.version }}.zip
