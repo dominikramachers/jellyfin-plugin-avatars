@@ -1,0 +1,16 @@
+---
+name: "Avatare"
+guid: "b3a6e2f1-5c47-4d9e-8f21-6a0d7c9e4b15"
+version: "1.0.0.0"
+targetAbi: "12.0.0.0"
+framework: "net10.0"
+owner: "dominikramachers"
+overview: "Avatar-Galerie fuer Profilbilder, laedt sich automatisch in den Web-Client"
+description: >
+  Nutzer waehlen ihr Profilbild aus einer Galerie. Das Skript wird per File Transformation
+  automatisch eingebunden und ueberlebt Jellyfin-Updates. Basis: kalibrado/jf-avatars (MIT).
+category: "General"
+artifacts:
+- "Jellyfin.Plugin.Avatars.dll"
+changelog: >
+  Erste Version.

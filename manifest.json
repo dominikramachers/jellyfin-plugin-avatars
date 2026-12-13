@@ -1,0 +1,11 @@
+[
+  {
+    "guid": "b3a6e2f1-5c47-4d9e-8f21-6a0d7c9e4b15",
+    "name": "Avatare",
+    "description": "Avatar-Galerie fuer Profilbilder, laedt sich automatisch in den Web-Client",
+    "overview": "Avatar-Galerie fuer Profilbilder",
+    "owner": "dominikramachers",
+    "category": "General",
+    "versions": []
+  }
+]
